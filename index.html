@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>For You ❤️</title>
+  <style>
+    :root{
+      --accent:#e33b7a;
+      --bg1: #fff5f9;
+      --bg2: #fffaf0;
+      --card: #fff;
+      --text: #222;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,var(--bg1),var(--bg2));
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      padding:20px;
+    }
+    .wrap{max-width:900px;margin:0 auto;}
+    header{ text-align:center; padding:18px 10px; }
+    h1{margin:.2rem 0;font-size:2rem;color:var(--accent)}
+    p.lead{margin:4px 0 14px;color:#444}
+
+    .card{
+      background:var(--card);
+      border-radius:14px;
+      padding:14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      margin-bottom:14px;
+    }
+
+    .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .gallery img{width:100%;height:180px;object-fit:cover;border-radius:10px;cursor:pointer}
+
+    .btn{
+      display:inline-block;padding:10px 16px;border-radius:10px;border:none;
+      background:var(--accent);color:#fff;font-weight:600;text-decoration:none;
+      cursor:pointer;
+    }
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+
+    /* modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:999;visibility:hidden;opacity:0;transition:opacity .18s}
+    .modal.show{visibility:visible;opacity:1}
+    .modal img{max-width:100%;max-height:90vh;border-radius:10px}
+
+    /* countdown */
+    .count{display:flex;gap:12px;justify-content:center;margin-top:8px}
+    .count .box{background:#fafafa;padding:12px 10px;border-radius:8px;text-align:center;min-width:60px}
+    .count .num{font-size:1.3rem;font-weight:700}
+    footer{text-align:center;color:#777;margin-top:18px;font-size:13px}
+    @media (max-width:520px){
+      .gallery{grid-template-columns:1fr 1fr}
+      .gallery img{height:140px}
+      h1{font-size:1.6rem}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>For [Akash] ❤️</h1>
+      <p class="lead">A little corner of the internet made just for you.</p>
+      <div class="row">
+        <button class="btn" onclick="openSecret()">Open a secret message</button>
+        <a class="btn" href="#timeline">Timeline</a>
+        <a class="btn" href="#gallery">Gallery</a>
+      </div>
+    </header>
+
+    <section id="countdown" class="card">
+      <h3 style="text-align:center;margin:0">Countdown to our next meet</h3>
+      <div class="count" aria-hidden="true">
+        <div class="box"><div class="num" id="days">--</div><div>days</div></div>
+        <div class="box"><div class="num" id="hours">--</div><div>hours</div></div>
+        <div class="box"><div class="num" id="mins">--</div><div>mins</div></div>
+        <div class="box"><div class="num" id="secs">--</div><div>secs</div></div>
+      </div>
+    </section>
+
+    <section id="timeline" class="card">
+      <h3>Timeline</h3>
+      <p><strong>First met:</strong> [2019] — the exact moment I started smiling more.</p>
+      <p><strong>First date:</strong> [Date] — I still remember [small detail].</p>
+      <p><strong>Favorite memory:</strong> [A short sentence].</p>
+    </section>
+
+    <section id="gallery" class="card">
+      <h3>Photos</h3>
+      <div class="gallery">
+        <!-- Replace these image filenames with the names you uploaded to the repo -->
+        <img src="photo1.jpg" alt="photo 1" onclick="openModal(this.src)">
+        <img src="photo2.jpg" alt="photo 2" onclick="openModal(this.src)">
+        <img src="photo3.jpg" alt="photo 3" onclick="openModal(this.src)">
+        <img src="photo4.jpg" alt="photo 4" onclick="openModal(this.src)">
+      </div>
+      <p style="margin-top:8px;font-size:14px;color:#666">Tap any photo to view it larger.</p>
+    </section>
+
+    <section class="card">
+      <h3>Playlist</h3>
+      <p style="margin:6px 0;color:#555">Our songs:</p>
+      <!-- Example YouTube embed: replace VIDEO_ID below (everything after 'v=' in a YouTube link) -->
+      <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px">
+        <iframe id="yt" src="https://www.youtube.com/embed/VIDEO_ID?rel=0" style="position:absolute;left:0;top:0;width:100%;height:100%;border:0" allowfullscreen></iframe>
+      </div>
+      <p style="font-size:13px;color:#777;margin-top:8px">Tip: To change the video, replace the VIDEO_ID in the HTML with the code from a YouTube share link.</p>
+    </section>
+
+    <section class="card">
+      <h3>Little interactive things</h3>
+      <div style="text-align:center">
+        <button class="btn" onclick="surprise()">Click me for a surprise</button>
+      </div>
+    </section>
+
+    <footer>
+      Made with love 💙 — you can edit this anytime from GitHub.
+    </footer>
+  </div>
+
+  <!-- image modal -->
+  <div id="modal" class="modal" onclick="closeModal()">
+    <img id="modalImg" src="" alt="full photo">
+  </div>
+
+  <script>
+    // ====== Modal images ======
+    function openModal(src){
+      const m = document.getElementById('modal');
+      document.getElementById('modalImg').src = src;
+      m.classList.add('show');
+    }
+    function closeModal(){
+      document.getElementById('modal').classList.remove('show');
+      setTimeout(()=>document.getElementById('modalImg').src='',200);
+    }
+
+    // ====== Countdown (edit the date) ======
+    // Replace the date string below with your meetup date, e.g. '2025-12-31T18:00:00'
+    const meetDate = new Date('2025-12-31T18:00:00');
+
+    function updateCountdown(){
+      const now = new Date();
+      let diff = meetDate - now;
+      if(diff < 0) { document.getElementById('days').textContent = '0'; return; }
+      const secs = Math.floor(diff/1000)%60;
+      const mins = Math.floor(diff/1000/60)%60;
+      const hours = Math.floor(diff/1000/60/60)%24;
+      const days = Math.floor(diff/1000/60/60/24);
+      document.getElementById('days').textContent = days;
+      document.getElementById('hours').textContent = hours;
+      document.getElementById('mins').textContent = mins;
+      document.getElementById('secs').textContent = secs;
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // ====== Surprise button ======
+    function surprise(){
+      alert("I wrote you a tiny poem:\n\nYou are my favorite hello and hardest goodbye. 💌");
+    }
+
+    // ====== Secret message (client-side fun) ======
+    function openSecret(){
+      // change the password when you edit, e.g. 'anniv2025'
+      const pass = prompt("Enter the secret code (hint: our date)");
+      if(pass && pass.trim().toLowerCase() === 'yourpassword'){
+        // opens secret page (create secret.html in your repo)
+        window.location.href = 'secret.html';
+      } else {
+        alert('Hmm... not the right code. Try our special date?');
+      }
+    }
+  </script>
+</body>
+</html>
